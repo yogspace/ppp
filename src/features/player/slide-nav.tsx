@@ -136,111 +136,121 @@ export const SlideNav = ({ look, label }: Props) => {
           )}
         </AnimatePresence>
       </span>
+      {/* On the way: bottom right. At the end, "again from the start" sits
+          in the middle – a wrapper of its own does the centring, as the bob
+          animation already uses `translate`. */}
       <span
-        className="animate-[bob_2.6s_ease-in-out_infinite]"
-        style={waitStyle(waitOn)}
+        className={cn(
+          onward === "again" &&
+            "absolute inset-x-0 bottom-0 flex justify-center"
+        )}
       >
-        <AnimatePresence mode="popLayout">
-          {onward && (
-            <m.button
-              animate={{ scale: 1, rotate: -3, opacity: 1 }}
-              aria-label={words ? undefined : NAMES[onward]}
-              className={cn(
-                "copy pointer-events-auto relative inline-flex cursor-pointer items-center justify-center gap-[0.45em] rounded-full border-[max(3px,0.45cqmin)] border-white text-[max(16px,2.4cqmin)] leading-none font-semibold shadow-[0_0.8cqmin_1.6cqmin_-0.4cqmin_rgb(0_0_0/0.35)]",
-                {
-                  // The first slide: bigger, there's nothing else to do yet.
-                  "text-[max(22px,3.6cqmin)]": first,
-                  "px-[max(18px,2.6cqmin)] py-[max(9px,1.3cqmin)]": words,
-                  "size-[max(48px,6.6cqmin)]": !words && !first,
-                  "size-[max(68px,10cqmin)]": !words && first,
-                }
-              )}
-              disabled={!present}
-              exit={{ scale: 0, rotate: 12, opacity: 0 }}
-              initial={{ scale: 0, rotate: -20, opacity: 0 }}
-              key={onward === "again" ? "again" : "on"}
-              // Round while it steps, wider when the next slide has words.
-              layout
-              onClick={onOn}
-              style={{ background: look.accent, color: ink }}
-              transition={{
-                ...SPRING,
-                delay: delay + 0.8,
-                layout: { type: "spring", stiffness: 420, damping: 32 },
-              }}
-              type="button"
-              whileHover={{ scale: 1.1, rotate: 0 }}
-              whileTap={{ scale: 0.9 }}
-            >
-              <AnimatePresence initial={false} mode="popLayout">
-                {words && (
+        <span
+          className="animate-[bob_2.6s_ease-in-out_infinite]"
+          style={waitStyle(waitOn)}
+        >
+          <AnimatePresence mode="popLayout">
+            {onward && (
+              <m.button
+                animate={{ scale: 1, rotate: -3, opacity: 1 }}
+                aria-label={words ? undefined : NAMES[onward]}
+                className={cn(
+                  "copy pointer-events-auto relative inline-flex cursor-pointer items-center justify-center gap-[0.45em] rounded-full border-[max(3px,0.45cqmin)] border-white text-[max(16px,2.4cqmin)] leading-none font-semibold shadow-[0_0.8cqmin_1.6cqmin_-0.4cqmin_rgb(0_0_0/0.35)]",
+                  {
+                    // The first slide: bigger, there's nothing else to do yet.
+                    "text-[max(22px,3.6cqmin)]": first,
+                    "px-[max(18px,2.6cqmin)] py-[max(9px,1.3cqmin)]": words,
+                    "size-[max(48px,6.6cqmin)]": !words && !first,
+                    "size-[max(68px,10cqmin)]": !words && first,
+                  }
+                )}
+                disabled={!present}
+                exit={{ scale: 0, rotate: 12, opacity: 0 }}
+                initial={{ scale: 0, rotate: -20, opacity: 0 }}
+                key={onward === "again" ? "again" : "on"}
+                // Round while it steps, wider when the next slide has words.
+                layout
+                onClick={onOn}
+                style={{ background: look.accent, color: ink }}
+                transition={{
+                  ...SPRING,
+                  delay: delay + 0.8,
+                  layout: { type: "spring", stiffness: 420, damping: 32 },
+                }}
+                type="button"
+                whileHover={{ scale: 1.1, rotate: 0 }}
+                whileTap={{ scale: 0.9 }}
+              >
+                <AnimatePresence initial={false} mode="popLayout">
+                  {words && (
+                    <m.span
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -8 }}
+                      initial={{ opacity: 0, x: -8 }}
+                      key="words"
+                      layout="position"
+                    >
+                      {words}
+                    </m.span>
+                  )}
+                </AnimatePresence>
+                <AnimatePresence initial={false} mode="popLayout">
                   <m.span
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -8 }}
-                    initial={{ opacity: 0, x: -8 }}
-                    key="words"
+                    animate={{ scale: 1, rotate: 0, opacity: 1 }}
+                    className="relative grid place-items-center"
+                    exit={{ scale: 0.3, rotate: -90, opacity: 0 }}
+                    initial={{ scale: 0.3, rotate: 90, opacity: 0 }}
+                    key={onward}
                     layout="position"
+                    transition={ICON_SPRING}
                   >
-                    {words}
+                    <Icon onward={onward} />
                   </m.span>
-                )}
-              </AnimatePresence>
-              <AnimatePresence initial={false} mode="popLayout">
-                <m.span
-                  animate={{ scale: 1, rotate: 0, opacity: 1 }}
-                  className="relative grid place-items-center"
-                  exit={{ scale: 0.3, rotate: -90, opacity: 0 }}
-                  initial={{ scale: 0.3, rotate: 90, opacity: 0 }}
-                  key={onward}
-                  layout="position"
-                  transition={ICON_SPRING}
-                >
-                  <Icon onward={onward} />
-                </m.span>
-              </AnimatePresence>
-              {/* While it steps: how far, a ring filling up – full, it goes,
+                </AnimatePresence>
+                {/* While it steps: how far, a ring filling up – full, it goes,
                   and the arrow on to the next slide comes. */}
-              <AnimatePresence initial={false}>
-                {onward === "point" && (
-                  <m.svg
-                    aria-hidden
-                    className="pointer-events-none absolute inset-[11%] -rotate-90"
-                    exit={{ opacity: 0, scale: 1.25 }}
-                    key="ring"
-                    transition={{ duration: 0.35, ease: "easeOut" }}
-                    viewBox="0 0 100 100"
-                  >
-                    <circle
-                      cx="50"
-                      cy="50"
-                      fill="none"
-                      r="46"
-                      stroke="currentColor"
-                      strokeOpacity="0.22"
-                      strokeWidth="7"
-                    />
-                    <m.circle
-                      animate={{ pathLength: Math.max(progress, 0.001) }}
-                      cx="50"
-                      cy="50"
-                      fill="none"
-                      initial={false}
-                      r="46"
-                      stroke="currentColor"
-                      strokeLinecap="round"
-                      strokeWidth="7"
-                      transition={{
-                        type: "spring",
-                        stiffness: 260,
-                        damping: 24,
-                      }}
-                    />
-                  </m.svg>
-                )}
-              </AnimatePresence>
-            </m.button>
-          )}
-        </AnimatePresence>
+                <AnimatePresence initial={false}>
+                  {onward === "point" && (
+                    <m.svg
+                      aria-hidden
+                      className="pointer-events-none absolute inset-[11%] -rotate-90"
+                      exit={{ opacity: 0, scale: 1.25 }}
+                      key="ring"
+                      transition={{ duration: 0.35, ease: "easeOut" }}
+                      viewBox="0 0 100 100"
+                    >
+                      <circle
+                        cx="50"
+                        cy="50"
+                        fill="none"
+                        r="46"
+                        stroke="currentColor"
+                        strokeOpacity="0.22"
+                        strokeWidth="7"
+                      />
+                      <m.circle
+                        animate={{ pathLength: Math.max(progress, 0.001) }}
+                        cx="50"
+                        cy="50"
+                        fill="none"
+                        initial={false}
+                        r="46"
+                        stroke="currentColor"
+                        strokeLinecap="round"
+                        strokeWidth="7"
+                        transition={{
+                          type: "spring",
+                          stiffness: 260,
+                          damping: 24,
+                        }}
+                      />
+                    </m.svg>
+                  )}
+                </AnimatePresence>
+              </m.button>
+            )}
+          </AnimatePresence>
+        </span>
       </span>
     </div>
   );
