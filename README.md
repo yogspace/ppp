@@ -56,4 +56,8 @@ Switzer, Pally and Gambarino (Indian Type Foundry, ITF Free Font License) are se
 
 Push to `main` (or `make deploy` from `development`): the pipeline (`.github/workflows/deploy.yml`) runs lint, types and tests, builds the image and deploys it to `/opt/apps/ppp` on the server; Caddy routes `ppp.mxwr.de → ppp:3000`.
 
+`make deploy` runs the same checks and the production build locally first (`make check` = `make lint`, `make test`, `make build`) – a failure stops it before anything is pushed. At the end `make updatecheck` lists newer Next/React/Payload/Node versions and `pnpm audit` advisories for this repo (`scripts/updatecheck.mjs`, read-only). It only warns.
+
+`make update` (`scripts/update.mjs`; clean tree, on `development`) brings this repo up to date: it raises the versions `make updatecheck` lists, patches the `pnpm audit` modules, regenerates the Payload import map and types when Payload changed, and runs `make check` afterwards. Committing and deploying stay manual.
+
 Repository **variable**: `NEXT_PUBLIC_SERVER_URL`. **Secrets**: `HETZNER_HOST`, `HETZNER_USER`, `HETZNER_SSH_KEY`, `PAYLOAD_SECRET`, `PAYLOAD_ADMIN_EMAIL`, `PAYLOAD_ADMIN_PASSWORD` (the first admin). The server's `.env` is rewritten from them on every deploy.
